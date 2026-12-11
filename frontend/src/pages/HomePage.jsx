@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { TrendingUp, Loader, Disc, Play, Sparkles, Clock } from 'lucide-react'
 import MoodPicker from '../components/MoodPicker/MoodPicker'
@@ -21,6 +21,7 @@ export default function HomePage() {
   const [loading, setLoading]           = useState(true)
   const [genreLoading, setGenreLoading] = useState(false)
   const [listenHistory, setListenHistory] = useState([])
+  const genreRequestId = useRef(0)
 
   useEffect(() => {
     fetchFeatured(12)
@@ -34,11 +35,24 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
+    let active = true
+    const requestId = ++genreRequestId.current
     setGenreLoading(true)
+
     fetchByGenre(selGenre, 8)
-      .then(setGenreSongs)
-      .catch(console.error)
-      .finally(() => setGenreLoading(false))
+      .then(songs => {
+        if (active && requestId === genreRequestId.current) setGenreSongs(songs)
+      })
+      .catch(error => {
+        if (active && requestId === genreRequestId.current) console.error(error)
+      })
+      .finally(() => {
+        if (active && requestId === genreRequestId.current) setGenreLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [selGenre])
 
   const hour = new Date().getHours()
@@ -146,6 +160,8 @@ export default function HomePage() {
             <button
               key={g}
               onClick={() => setSelGenre(g)}
+              aria-pressed={selGenre === g}
+              aria-label={'Browse ' + g + ' music'}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all border ${
                 selGenre === g
                   ? 'bg-[#20C997] text-[#0B0F14] border-[#20C997] shadow-sm'

@@ -1,18 +1,26 @@
-import React, { useEffect } from 'react'
+import React, { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import useAuthStore from './store/authStore'
 
-import AppLayout    from './components/Layout/AppLayout'
-import LoginPage    from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import HomePage     from './pages/HomePage'
-import SearchPage   from './pages/SearchPage'
-import LibraryPage  from './pages/LibraryPage'
-import ProfilePage  from './pages/ProfilePage'
-import NowPlaying   from './pages/NowPlaying'
-import RoomPage     from './pages/RoomPage'
-import AdminPage    from './pages/AdminPage'
+const AppLayout = lazy(() => import('./components/Layout/AppLayout'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const HomePage = lazy(() => import('./pages/HomePage'))
+const SearchPage = lazy(() => import('./pages/SearchPage'))
+const LibraryPage = lazy(() => import('./pages/LibraryPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const NowPlaying = lazy(() => import('./pages/NowPlaying'))
+const RoomPage = lazy(() => import('./pages/RoomPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-[#0B0F14]" aria-label="Loading MoodWave">
+      <div className="w-10 h-10 border-2 border-[#20C997] border-t-transparent rounded-full animate-spin" />
+    </div>
+  )
+}
 
 function Guard({ children, admin }) {
   const { isAuthenticated, user, loading } = useAuthStore()
@@ -45,7 +53,8 @@ export default function App() {
           success: { iconTheme: { primary:'#20C997', secondary:'#0B0F14' } },
         }}
       />
-      <Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
         <Route path="/login"    element={<PublicOnly><LoginPage    /></PublicOnly>} />
         <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
 
@@ -61,7 +70,8 @@ export default function App() {
 
         <Route path="/admin/*" element={<Guard admin><AdminPage /></Guard>} />
         <Route path="*"        element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }
