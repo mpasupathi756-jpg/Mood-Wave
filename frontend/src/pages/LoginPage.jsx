@@ -71,6 +71,19 @@ export default function LoginPage() {
               Mood<span className="text-[#20C997]">Wave</span>
             </h1>
             <p className="text-[#778293] text-sm">Professional audio tuned to your emotional frequency</p>
+
+            {/* Backend connection pill */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowServerModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-[#10151C] hover:bg-[#1B2633] border border-[#273241] hover:border-[#20C997] text-[#778293] hover:text-[#20C997] transition-all"
+              >
+                <Server size={11} className="text-[#20C997]" />
+                <span className="truncate max-w-[200px]">Server: {currentBackend.replace('/api', '') || 'local'}</span>
+                <span className="text-[10px] text-[#A7B0BE]">(configure)</span>
+              </button>
+            </div>
             
           </div>
 
